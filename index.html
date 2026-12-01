@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Observatoire des Nominations & Reconversions (2017–2026)</title>
+  <style>
+    :root {
+      --bg-body: #f4f6f9;
+      --bg-card: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --primary: #0f172a;
+      --accent-prive-public: #b45309;
+      --bg-prive-public: #fef3c7;
+      --accent-institutions: #1d4ed8;
+      --bg-institutions: #dbeafe;
+      --accent-public-prive: #be123c;
+      --bg-public-prive: #ffe4e6;
+      --border: #e2e8f0;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+      --shadow-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    /* En-tête */
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      padding: 3rem 1.5rem;
+      text-align: center;
+      border-bottom: 4px solid #3b82f6;
+    }
+
+    header h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      max-width: 780px;
+      margin: 0 auto;
+      color: #cbd5e1;
+      font-size: 1.05rem;
+    }
+
+    /* Barre de contrôle (Recherche & Filtres) */
+    .controls-wrapper {
+      max-width: 1280px;
+      margin: -1.75rem auto 2rem;
+      padding: 0 1.5rem;
+    }
+
+    .controls {
+      background: var(--bg-card);
+      padding: 1.25rem;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid var(--border);
+    }
+
+    .search-box {
+      flex: 1 1 280px;
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 0.7rem 1rem 0.7rem 2.5rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: #3b82f6;
+    }
+
+    .search-box::before {
+      content: "🔍";
+      position: absolute;
+      left: 0.85rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.9rem;
+      opacity: 0.6;
+    }
+
+    .filter-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .filter-btn {
+      padding: 0.6rem 1rem;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text-main);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .filter-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .counter {
+      width: 100%;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      padding-top: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Grille des cartes */
+    main {
+      max-width: 1280px;
+      margin: 0 auto 4rem;
+      padding: 0 1.5rem;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .badge.prive-public {
+      background: var(--bg-prive-public);
+      color: var(--accent-prive-public);
+    }
+
+    .badge.institutions {
+      background: var(--bg-institutions);
+      color: var(--accent-institutions);
+    }
+
+    .badge.public-prive {
+      background: var(--bg-public-prive);
+      color: var(--accent-public-prive);
+    }
+
+    .date-tag {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .card h2 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 0.25rem;
+    }
+
+    .role {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-block {
+      margin-bottom: 0.9rem;
+    }
+
+    .section-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+      letter-spacing: 0.04em;
+    }
+
+    .section-title.critique {
+      color: #be123c;
+    }
+
+    .section-title.contexte {
+      color: #0369a1;
+    }
+
+    .section-text {
+      font-size: 0.92rem;
+      color: var(--text-main);
+    }
+
+    .card-footer {
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px dashed var(--border);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .card-footer strong {
+      color: var(--text-main);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 4rem 1rem;
+      color: var(--text-muted);
+      display: none;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1.5rem;
+      background: #e2e8f0;
+      color: #475569;
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 640px) {
+      header h1 {
+        font-size: 1.65rem;
+      }
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Porosité Public / Privé & Nominations Controversées (2017–2026)</h1>
+    <p>Synthèse documentée des nominations, parachutages institutionnels et reconversions (« pantouflage ») ayant suscité des débats sur les conflits d'intérêts et l'indépendance des institutions sous les présidences d'Emmanuel Macron.</p>
+  </header>
+
+  <div class="controls-wrapper">
+    <div class="controls">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Rechercher une personnalité, un ministère, une entreprise (ex: Haribo, Shein, UE)...">
+      </div>
+      <div class="filter-buttons">
+        <button class="filter-btn active" data-filter="all">Tous les dossiers (25)</button>
+        <button class="filter-btn" data-filter="prive-public">Privé → Public (8)</button>
+        <button class="filter-btn" data-filter="institutions">Institutions & Europe (11)</button>
+        <button class="filter-btn" data-filter="public-prive">Public → Privé (6)</button>
+      </div>
+      <div class="counter">
+        <span id="resultCount">Affichage de 25 dossiers sur 25</span>
+        <span>Sources : Presse nationale, rapports publics & HATVP</span>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <div class="cards-grid" id="cardsGrid"></div>
+    <div class="empty-state" id="emptyState">
+      <h3>Aucun dossier ne correspond à votre recherche.</h3>
+      <p>Essayez d'autres mots-clés ou réinitialisez les filtres.</p>
+    </div>
+  </main>
+
+  <footer>
+    <p>Page documentaire réalisée à partir d'articles de presse et de rapports institutionnels publiés entre 2017 et 2026. Chaque fiche présente les critiques soulevées par les observateurs ainsi que les éléments de défense ou de contexte réglementaire.</p>
+  </footer>
+
+  <script>
+    const dossiers = [
+      // CATÉGORIE 1 : PRIVÉ -> PUBLIC
+      {
+        nom: "Jean-Philippe André",
+        date: "Nov. 2026",
+        categorie: "prive-public",
+        categorieLabel: "Privé → Public",
+        poste: "Coprésident du comité de suivi de la Stratégie nationale pour l’alimentation (SNANC)",
+        critique: "Ancien PDG d’Haribo France (2006-2025) et ex-président du principal lobby agroalimentaire (ANIA), nommé pour évaluer une politique de santé publique visant à limiter les produits ultra-transformés et sucrés.",
+        defense: "L'exécutif met en avant son expertise industrielle et la nécessité d'associer les acteurs économiques de la filière agroalimentaire à la transition nutritionnelle.",
+        sources: "foodwatch, Le Monde, Agri-Mutuel (2026)"
+      },
+      {
+        nom: "Muriel Pénicaud",
+        date: "2017",
+        categorie: "prive-public",
+        categorieLabel: "Privé → Public",
+        poste: "Ministre du Travail",
+        critique: "Ancienne DRH de Danone et de Dassault Systèmes ayant réalisé d'importantes plus-values boursières sur des stock-options lors de restructurations, nommée pour réformer le Code du travail par ordonnances.",
+        defense: "Mise en avant de son expérience approfondie des relations sociales et des négociations collectives au sein des grandes entreprises.",
+        sources: "Mediapart, L'Humanité (2017)"
+      },
+      {
+        nom: "Agnès Pannier-Runacher",
+        date: "2022 & 2024",
+        categorie: "prive-public",
+        categorieLabel: "Privé → Public",
+        poste: "Ministre de la Transition énergétique, puis de la Transition écologique",
+        critique: "Détention par ses enfants de parts dans une société civile liée à des fonds domiciliés dans des paradis fiscaux et au groupe pétrolier Perenco, dirigé par son père.",
+        defense: "La HATVP a conclu à l'absence de manquement déclaratif, la ministre s'étant déportée des décisions concernant le groupe Perenco.",
+        sources: "Disclose, HATVP (2022)"
+      },
+      {
+        nom: "Emmanuelle Wargon",
+        date: "2018 & 2020",
+        categorie: "prive-public",
+        categorieLabel: "Privé → Public",
+        poste: "Secrétaire d’État à l’Écologie, puis ministre chargée du Logement",
+        critique: "Ancienne directrice des affaires publiques (lobbyiste) du groupe Danone et cadre chez Saint-Gobain (matériaux de construction), chargée de la régulation environnementale et des aides à la rénovation énergétique.",
+        defense: "Protocoles de déport validés par la HATVP sur l'ensemble des dossiers impliquant ses anciens employeurs.",
+        sources: "Observatoire des multinationales, Libération"
+      },
+      {
+        nom: "Alexis Kohler",
+        date: "2017–2025",
+        categorie: "prive-public",
+        categorieLabel: "Privé → Public",
+        poste: "Secrétaire général de l’Élysée",
+        critique: "Ancien directeur financier de l'armateur MSC (fondé par la famille de sa mère), mis en examen pour prise illégale d'intérêts concernant des décisions publiques impliquant MSC et les chantiers navals STX.",
+        defense: "L'intéressé conteste tout conflit d'intérêts, invoquant les avis favorables rendus à l'époque par la commission de déontologie de la fonction publique.",
+        sources: "Mediapart, Le Monde, Justice (2018–2024)"
+      },
+      {
+        nom: "Annie Genevard",
+        date: "2024–2026",
+        categorie: "prive-public",
+        categorieLabel: "Privé → Public",
+        poste: "Ministre de l’Agriculture et de la Souveraineté alimentaire",
+        critique: "Alignement sur les revendications des syndicats agricoles majoritaires (FNSEA) concernant l'allègement des normes environnementales et la réautorisation de certains pesticides, critiqué par les ONG environnementales.",
+        defense: "Volonté affichée de défendre la compétitivité des exploitations agricoles françaises et la souveraineté alimentaire face aux contraintes réglementaires.",
+        sources: "Reporterre, Le Monde (2024–2026)"
+      },
+      {
+        nom: "Amélie Oudéa-Castéra",
+        date: "Janv. 2024",
+        categorie: "prive-public",
+        categorieLabel: "Privé → Public",
+        poste: "Ministre de l’Éducation nationale",
+        critique: "Ex-dirigeante chez AXA et Carrefour ayant justifié dès sa nomination la scolarisation de ses enfants dans l'établissement privé Stanislas par des critiques envers l'école publique dont elle avait la charge.",
+        defense: "La ministre a reconnu une maladresse de communication et mis en avant son parcours de haute fonctionnaire et de gestionnaire.",
+        sources: "Mediapart, Presse nationale (2024)"
+      },
+
+      // CATÉGORIE 2 : INSTITUTIONS, RÉGALIEN & EUROPE
+      {
+        nom: "Gérald Darmanin",
+        date: "2024",
+        categorie: "institutions",
+        categorieLabel: "Institutions & Régalien",
+        poste: "Garde des Sceaux, ministre de la Justice",
+        critique: "Nomination à la tête de la Justice malgré une procédure judiciaire passée pour viol, harcèlement sexuel et abus de faiblesse (conclue par un non-lieu en 2023 dont l'ordonnance mentionnait un comportement moralement contestable).",
+        defense: "L'intéressé a toujours contesté toute infraction pénale et bénéficie d'un non-lieu définitif rendu par la justice indépendante.",
+        sources: "Mediapart, Le Monde (2023–2024)"
+      },
+      {
+        nom: "Jean-Noël Barrot",
+        date: "2024",
+        categorie: "institutions",
+        categorieLabel: "Institutions & Diplomatie",
+        poste: "Ministre de l'Europe et des Affaires étrangères",
+        critique: "Proximité avec les réseaux académiques et transatlantiques américains (ancien professeur associé au MIT, membre de la French-American Foundation), perçue par ses détracteurs comme un facteur d'alignement atlantiste.",
+        defense: "Ses soutiens soulignent son expertise économique internationale et sa capacité de dialogue direct avec les partenaires américains et européens.",
+        sources: "Le Monde diplomatique, Mediapart (2024)"
+      },
+      {
+        nom: "Pierre-Olivier Costa",
+        date: "2022",
+        categorie: "institutions",
+        categorieLabel: "Institutions & Culture",
+        poste: "Président du Mucem (Marseille)",
+        critique: "Ancien directeur de cabinet de Brigitte Macron à l'Élysée nommé sans parcours préalable de conservateur de musée national ; tensions sociales internes et enquête sur les conditions de travail relevées par la presse.",
+        defense: "Mise en avant de son expérience d'administrateur culturel (Maison européenne de la photographie) et de gestionnaire d'établissements publics.",
+        sources: "Libération, Marsactu, Le Canard enchaîné"
+      },
+      {
+        nom: "Christophe Castaner (Port)",
+        date: "2022",
+        categorie: "institutions",
+        categorieLabel: "Institutions & État",
+        poste: "Président du conseil de surveillance du Grand Port Maritime de Marseille",
+        critique: "Ancien ministre de l'Intérieur battu aux élections législatives, nommé à la tête du premier port français sans expérience préalable du secteur maritime ou portuaire.",
+        defense: "Connaissance des dossiers régionaux d'aménagement en Provence-Alpes-Côte d'Azur et appui aux projets de transition énergétique du port.",
+        sources: "La Provence, Marsactu, Le Canard enchaîné (2022)"
+      },
+      {
+        nom: "Ségolène Royal",
+        date: "2017–2020",
+        categorie: "institutions",
+        categorieLabel: "Institutions & Diplomatie",
+        poste: "Ambassadrice chargée des pôles Arctique et Antarctique",
+        critique: "Soutien de campagne en 2017, épinglée par la presse et un rapport administratif pour son absence aux réunions du Conseil de l'Arctique et l'usage des moyens de sa mission à des fins politiques personnelles.",
+        defense: "L'ancienne ministre a contesté le rapport, dénonçant une éviction politique liée à ses critiques contre la réforme des retraites.",
+        sources: "Radio France, Mediapart, Inspection du Quai d'Orsay (2020)"
+      },
+      {
+        nom: "Sylvie Goulard",
+        date: "2019",
+        categorie: "institutions",
+        categorieLabel: "Institutions & Europe",
+        poste: "Candidate française à la Commission européenne",
+        critique: "Candidature soutenue par l'Élysée malgré une mise en examen (affaire des assistants du MoDem) et des activités de conseil rémunérées pour le think tank américain Berggruen Institute, rejetée par le Parlement européen.",
+        defense: "Déclarations d'intérêts conformes aux règles parlementaires en vigueur à l'époque selon l'intéressée.",
+        sources: "Politico, Le Monde (2019)"
+      },
+      {
+        nom: "François-Noël Buffet",
+        date: "Juil. 2026",
+        categorie: "institutions",
+        categorieLabel: "Institutions & Contre-pouvoirs",
+        poste: "Défenseur des droits",
+        critique: "Ancien sénateur LR et ministre aux positions conservatrices sur les questions sociétales et migratoires, nommé à la tête d'une autorité constitutionnelle indépendante chargée de lutter contre les discriminations.",
+        defense: "Mise en avant de sa longue expérience juridique et parlementaire au sein de la commission des Lois du Sénat, validée par les commissions parlementaires.",
+        sources: "Libération, ONG Sherpa, Assemblée nationale (2026)"
+      },
+      {
+        nom: "Amélie de Montchalin",
+        date: "Fév. 2026",
+        categorie: "institutions",
+        categorieLabel: "Institutions & Contre-pouvoirs",
+        poste: "Première présidente de la Cour des comptes",
+        critique: "Ancienne ministre des Comptes publics et du Budget nommée à la tête de la juridiction financière chargée de contrôler et d'auditer la gestion budgétaire des gouvernements auxquels elle a participé.",
+        defense: "Expertise reconnue des finances publiques et procédure de nomination conforme aux règles constitutionnelles.",
+        sources: "Les Échos, Le Monde (2026)"
+      },
+      {
+        nom: "Richard Ferrand",
+        date: "Fév. 2025",
+        categorie: "institutions",
+        categorieLabel: "Institutions & Contre-pouvoirs",
+        poste: "Président du Conseil constitutionnel",
+        critique: "Fidèle politique d'Emmanuel Macron sans carrière juridique de haut niveau, nommé à la présidence de l'institution chargée de contrôler la constitutionnalité des lois portées par l'exécutif.",
+        defense: "Expérience d'ancien président de l'Assemblée nationale et validation de la nomination dans le cadre de l'article 13 de la Constitution.",
+        sources: "Le Monde, Constitutionnalistes (2025)"
+      },
+      {
+        nom: "Emmanuel Moulin",
+        date: "Mai 2026",
+        categorie: "institutions",
+        categorieLabel: "Institutions & Contre-pouvoirs",
+        poste: "Gouverneur de la Banque de France",
+        critique: "Ancien directeur de cabinet de Bruno Le Maire et Gabriel Attal puis secrétaire général de l'Élysée, placé à la tête de la banque centrale garante de l'indépendance monétaire vis-à-vis du pouvoir politique.",
+        defense: "Parcours antérieur à la direction générale du Trésor et au sein d'institutions financières internationales (Banque mondiale, BERD).",
+        sources: "Les Échos, Mediapart (2026)"
+      },
+      {
+        nom: "Jean-Paul Delevoye",
+        date: "2017–2019",
+        categorie: "institutions",
+        categorieLabel: "Institutions & État",
+        poste: "Haut-commissaire aux Retraites",
+        critique: "Pilote de la réforme universelle des retraites ayant omis de déclarer 13 mandats à la HATVP, dont plusieurs fonctions rémunérées dans le secteur de l'assurance et de la formation.",
+        defense: "Démission de l'intéressé en décembre 2019 après la révélation de ces omissions déclaratives.",
+        sources: "Le Parisien, HATVP (2019)"
+      },
+
+      // CATÉGORIE 3 : PUBLIC -> PRIVÉ (PANTOUFLAGE)
+      {
+        nom: "Christophe Castaner (Shein)",
+        date: "Déc. 2024",
+        categorie: "public-prive",
+        categorieLabel: "Public → Privé",
+        poste: "Ex-ministre de l’Intérieur → Comité RSE de Shein",
+        critique: "Recruté au comité de Responsabilité Sociétale des Entreprises (RSE) du géant chinois de l'ultra fast-fashion Shein, régulièrement critiqué pour son impact environnemental et social.",
+        defense: "Avis favorable avec réserves de la HATVP lui interdisant toute démarche de lobbying auprès de ses anciens services pendant trois ans.",
+        sources: "Le Monde, Presse nationale (2024)"
+      },
+      {
+        nom: "Jean-Baptiste Djebbari",
+        date: "2022–2025",
+        categorie: "public-prive",
+        categorieLabel: "Public → Privé",
+        poste: "Ex-ministre délégué chargé des Transports → Mobilité & Aérien",
+        critique: "Reconversion rapide vers des acteurs privés de la mobilité (Hopium, Evera) et des activités de conseil liées au transport aérien (Volotea) après avoir régulé ces secteurs.",
+        defense: "Avis de compatibilité avec réserves délivré par la HATVP avant chaque prise de fonction dans le secteur privé.",
+        sources: "HATVP, Le Canard enchaîné (2022–2025)"
+      },
+      {
+        nom: "Cédric O",
+        date: "2023",
+        categorie: "public-prive",
+        categorieLabel: "Public → Privé",
+        poste: "Ex-secrétaire d’État chargé du Numérique → Co-fondateur de Mistral AI",
+        critique: "Co-fondateur de la start-up Mistral AI, intervenu auprès des responsables publics français et européens pour influencer la réglementation européenne sur l'intelligence artificielle (AI Act).",
+        defense: "Action présentée comme la défense d'un champion technologique européen face à la concurrence des géants américains.",
+        sources: "Libération, Politico (2023)"
+      },
+    ];
+
+    const cardsGrid = document.getElementById('cardsGrid');
+    const searchInput = document.getElementById('searchInput');
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const resultCount = document.getElementById('resultCount');
+    const emptyState = document.getElementById('emptyState');
+
+    let currentFilter = 'all';
+    let currentSearch = '';
+
+    function renderCards() {
+      cardsGrid.innerHTML = '';
+
+      const filtered = dossiers.filter(item => {
+        const matchesFilter = currentFilter === 'all' || item.categorie === currentFilter;
+        const searchLower = currentSearch.toLowerCase();
+        const matchesSearch =
+          item.nom.toLowerCase().includes(searchLower) ||
+          item.poste.toLowerCase().includes(searchLower) ||
+          item.critique.toLowerCase().includes(searchLower) ||
+          item.defense.toLowerCase().includes(searchLower) ||
+          item.sources.toLowerCase().includes(searchLower);
+
+        return matchesFilter && matchesSearch;
+      });
+
+      resultCount.textContent = `Affichage de ${filtered.length} dossier${filtered.length > 1 ? 's' : ''} sur ${dossiers.length}`;
+
+      if (filtered.length === 0) {
+        emptyState.style.display = 'block';
+      } else {
+        emptyState.style.display = 'none';
+        filtered.forEach(item => {
+          const card = document.createElement('article');
+          card.className = 'card';
+          card.innerHTML = `
+            <div>
+              <div class="card-header">
+                <span class="badge ${item.categorie}">${item.categorieLabel}</span>
+                <span class="date-tag">${item.date}</span>
+              </div>
+              <h2>${item.nom}</h2>
+              <div class="role">${item.poste}</div>
+
+              <div class="section-block">
+                <div class="section-title critique">Critiques & Contradictions relevées</div>
+                <p class="section-text">${item.critique}</p>
+              </div>
+
+              <div class="section-block">
+                <div class="section-title contexte">Éléments de contexte / Défense</div>
+                <p class="section-text">${item.defense}</p>
+              </div>
+            </div>
+
+            <div class="card-footer">
+              <strong>Sources :</strong> ${item.sources}
+            </div>
+          `;
+          cardsGrid.appendChild(card);
+        });
+      }
+    }
+
+    // Écouteurs d'événements
+    searchInput.addEventListener('input', (e) => {
+      currentSearch = e.target.value;
+      renderCards();
+    });
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.getAttribute('data-filter');
+        renderCards();
+      });
+    });
+
+    // Initialisation
+    renderCards();
+  </script>
+</body>
+</html>
